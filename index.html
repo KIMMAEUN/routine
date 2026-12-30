@@ -27,7 +27,7 @@ body:not([data-v=today]) .t,body:not([data-v=calendar]) .c,body:not([data-v=rout
 
 <style>
 .top{padding:16px 0;position:relative}
-.sky line{stroke:#b9bec8;stroke-width:2;stroke-linecap:round}.sky line.on{stroke:var(--pink)}#sun{transition:transform .5s ease-out}#fillarc{transition:stroke-dashoffset .5s ease-out}
+.sky line{stroke:#b9bec8;stroke-width:2;stroke-linecap:round}.sky line.on{stroke:var(--pink)}#sun{transform-origin:200px 190px;transition:transform .5s ease-out}#fillarc{transition:stroke-dashoffset .5s ease-out}
 .bar{display:flex;justify-content:space-between;align-items:center;gap:12px}.bar h1{font-size:22px}
 .sky{position:relative;max-width:500px;margin:0 auto}.sky svg{display:block;width:100%;overflow:visible}
 .read{position:absolute;inset:auto 0 6%;text-align:center}.read .big{font-size:clamp(44px,11vw,72px)}.read .big{font-variant-numeric:tabular-nums;letter-spacing:-.04em}.read .big span{color:#a0a6b1;font-weight:400}.read p{margin:6px 0 0;font-size:15px;color:var(--dim)}
@@ -164,10 +164,10 @@ const tell=r=>{const p=planOn(r,now)||r.plan[0],d=[1,2,3,4,5,6,0].filter(x=>p.da
   return[D,...(q.length?[q.join(', ')]:[[SL[r.slot],r.time].filter(Boolean).join(' ')]),...(b.length?[b.join(', ')]:[])].join(' / ')};
 function draw(){
   const f=document.activeElement?.id,a=list(sel),n=a.length,c=a.filter(o=>isDone(o.key,sel)).length;
-  const share=n?c/n:0,at=(p,q)=>[200+q*-Math.cos(Math.PI*p),190-q*Math.sin(Math.PI*p)],[x,y]=at(share,170),Q=Math.PI*170;
-  if(!$('sun'))$('arc').innerHTML=`<path d="M30 190A170 170 0 0 1 370 190" fill="none" stroke="#dcdfe4" stroke-width="2"/><path id="fillarc" d="M30 190A170 170 0 0 1 370 190" fill="none" stroke="var(--pink)" stroke-width="5" stroke-dasharray="${Q} ${Q}" stroke-dashoffset="${Q}"/><g id="pts"></g><circle id="sun" r="12" fill="var(--pt)" stroke="#fff" stroke-width="4"/>`;
+  const share=n?c/n:0,at=(p,q)=>[200+q*-Math.cos(Math.PI*p),190-q*Math.sin(Math.PI*p)],Q=Math.PI*170;
+  if(!$('sun'))$('arc').innerHTML=`<path d="M30 190A170 170 0 0 1 370 190" fill="none" stroke="#dcdfe4" stroke-width="2"/><path id="fillarc" d="M30 190A170 170 0 0 1 370 190" fill="none" stroke="var(--pink)" stroke-width="5" stroke-dasharray="${Q} ${Q}" stroke-dashoffset="${Q}"/><g id="pts"></g><circle id="sun" cx="30" cy="190" r="12" fill="var(--pt)" stroke="#fff" stroke-width="4"/>`;
   $('pts').innerHTML=a.map((_,i)=>{const[u,v]=at((i+1)/n,154),[e,g]=at((i+1)/n,146);return`<line x1="${u}" y1="${v}" x2="${e}" y2="${g}" class="${i<c?'on':''}"/>`}).join('');
-  $('fillarc').style.strokeDashoffset=Q*(1-share);$('sun').style.transform=`translate(${x}px,${y}px)`;
+  $('fillarc').style.strokeDashoffset=Q*(1-share);$('sun').style.transform=`rotate(${share*180}deg)`;
   const D=dt(sel),lab=sel===now?'오늘':`${D.getMonth()+1}월 ${D.getDate()}일`;
   $('arc').setAttribute('aria-label',`${lab} 루틴 ${n}개 중 ${c}개 완료`);
   if(ready){$('count').innerHTML=n?`${c}<span> / ${n}</span>`:lab;
