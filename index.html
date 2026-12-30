@@ -95,7 +95,7 @@ fieldset{border:0;padding:0;margin:0 0 18px}.pick{display:grid;grid-auto-flow:co
 .rows{margin-bottom:18px}.rows p{margin:0 0 8px;font-size:14px}.rows div{display:grid;grid-template-columns:20px minmax(0,1fr) 132px;gap:8px;align-items:center;margin-bottom:8px}#prows div{grid-template-columns:34px minmax(0,1fr) 132px}dialog .rows div input:not([type=radio]):not([type=checkbox]){margin:0;padding:0 10px}
 .quick{display:flex;gap:10px}.quick button{min-width:44px;font-size:14px;text-decoration:underline;text-underline-offset:3px;padding:0}
 .acts{display:flex;gap:8px;flex-wrap:wrap}.acts button{padding:0 16px}.acts .main{margin-left:auto}#err{margin:0 0 12px;color:#b3261e;font-size:15px}
-dialog .rows .hd{font-size:14px;margin:0 0 4px}.hd span{padding-left:4px}
+dialog .rows .hd{font-size:14px;margin:0 0 4px}.hd span{padding-left:4px}.rows.nt p,.rows.nt input[type=time],.rows.nt .hd span:last-child{display:none}.rows.nt div input:not([type=time]){grid-column:2/-1}
 input[type=time]{-webkit-appearance:none;appearance:none}input::-webkit-date-and-time-value{text-align:left}
 @media(max-width:430px){dialog{padding:20px 18px}dialog .rows div{grid-template-columns:20px minmax(0,1fr) 118px;gap:6px}dialog #prows div{grid-template-columns:34px minmax(0,1fr) 118px}}
 @media(max-width:350px){dialog .rows div,dialog #prows div{grid-template-columns:34px minmax(0,1fr);margin-bottom:12px}.rows div input[type=time],.hd span{grid-column:2}}
@@ -105,7 +105,7 @@ input[type=time]{-webkit-appearance:none;appearance:none}input::-webkit-date-and
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
 <h2 id="dt" tabindex="-1" autofocus>루틴 추가</h2>
 <label for="name">이름</label><input id="name" maxlength="40" autocomplete="off" placeholder="예: 운동">
-<fieldset id="when"><legend>언제</legend><div class="pick" id="slotpick"></div></fieldset>
+<fieldset id="when"><legend>언제 (여러 개 선택 가능)</legend><div class="pick" id="slotpick"></div></fieldset>
 <div id="timebox"><label for="time">시각(선택)</label><input id="time" type="time"></div>
 <label class="vary" for="multi"><input type="checkbox" id="multi">시간대별로 내용 다르게 설정하기</label>
 <div id="prows" hidden></div>
@@ -137,7 +137,7 @@ const due=(r,k)=>r.from<=k&&(!r.until||k<r.until)&&!!planOn(r,k)?.days.includes(
 const on=(r,k)=>{const v=planOn(r,k)?.by?.[dt(k).getDay()]||{};return{text:v.text||'',time:v.time||r.time||'',slot:!v.time?r.slot:v.time<'11:00'?'am':v.time<'14:00'?'noon':v.time<'18:00'?'aft':'pm'}};
 const isDone=(id,k)=>!!L[k]?.done?.includes(id);
 // 하루의 체크 항목: 시간대별 내용(parts)이 있으면 시간대마다 한 항목, 없으면 루틴당 한 항목
-const occ=(r,k)=>{const p=planOn(r,k)?.parts||{},ks=Object.keys(SL).filter(s=>p[s]);return ks.length?ks.map(s=>({key:r.id+'~'+s,r,slot:s,text:p[s].text||'',time:p[s].time||''})):[{key:r.id,r,...on(r,k)}]};
+const occ=(r,k)=>{const p=planOn(r,k)?.parts||{},ks=Object.keys(SL).filter(s=>p[s]);return ks.length?ks.map(s=>({key:r.id+'~'+s,r,slot:s,text:p[s].text||on(r,k).text,time:p[s].time||''})):[{key:r.id,r,...on(r,k)}]};
 const list=k=>Object.values(R).filter(r=>due(r,k)).sort(by).flatMap(r=>occ(r,k));
 const whole=(r,k)=>occ(r,k).every(o=>isDone(o.key,k));
 const by=(a,b)=>(a.order-b.order)||(a.id<b.id?-1:1);
@@ -160,7 +160,7 @@ function toast(t,f){clearTimeout(tt);undo=f;$('toast').firstElementChild.textCon
 
 const TABS=[['today','오늘','<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2.8 2.8L16 9.5"/>'],['calendar','달력','<rect x="3.5" y="5" width="17" height="15.5" rx="4"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'],['routines','루틴 관리','<path d="M9 6.500h11M9 12h11M9 17.500h11M4.5 6.500h.01M4.5 12h.01M4.5 17.500h.01"/>']];
 const tell=r=>{const p=planOn(r,now)||r.plan[0],d=[1,2,3,4,5,6,0].filter(x=>p.days.includes(x)),j=d.join(''),D=j==='1234560'?'매일':j==='12345'?'평일':j==='60'?'주말':d.map(x=>W[x]).join('·'),f=o=>[o.text,o.time].filter(Boolean).join(' ');
-  const q=Object.keys(SL).filter(s=>p.parts?.[s]).map(s=>SL[s]+' '+f(p.parts[s])),b=d.filter(x=>p.by?.[x]).map(x=>W[x]+' '+f(p.by[x]));
+  const q=Object.keys(SL).filter(s=>p.parts?.[s]).map(s=>(SL[s]+' '+f(p.parts[s])).trim()),b=d.filter(x=>p.by?.[x]).map(x=>W[x]+' '+f(p.by[x]));
   return[D,...(q.length?[q.join(', ')]:[[SL[r.slot],r.time].filter(Boolean).join(' ')]),...(b.length?[b.join(', ')]:[])].join(' / ')};
 function draw(){
   const f=document.activeElement?.id,a=list(sel),n=a.length,c=a.filter(o=>isDone(o.key,sel)).length;
@@ -199,27 +199,32 @@ function create(o){const id='r'+Date.now().toString(36)+Math.random().toString(3
   const from=sel<now?sel:now;
   R[id]={id,name:o.name,slot:o.slot,time:o.time||'',from,plan:[{from,days:o.days,by:o.by||{},parts:o.parts||{}}],order:Math.max(0,...Object.values(R).map(r=>r.order))+1};save('r',id)}
 
-$('slotpick').innerHTML=Object.entries(SL).map(([k,v])=>`<label><input type="radio" name="slot" id="s-${k}" value="${k}"><span>${v}</span></label>`).join('');
+$('slotpick').innerHTML=Object.entries(SL).map(([k,v])=>`<label><input type="checkbox" name="slot" id="s-${k}" value="${k}"><span>${v}</span></label>`).join('');
 $('daypick').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" id="d-${d}" value="${d}"><span>${W[d]}</span></label>`).join('');
 $('rows').innerHTML='<p>요일별 내용 입력하기<br>시각 미입력 시: 위에서 정한 시각 적용<br>시각 입력 시: 해당 시간대에 표시</p><div class="hd"><i></i><span>내용</span><span>시각(선택)</span></div>'+[1,2,3,4,5,6,0].map(d=>`<div id="v-${d}"><b>${W[d]}</b><input id="x-${d}" maxlength="40" autocomplete="off" placeholder="할 일" aria-label="${W[d]}요일 내용"><input id="h-${d}" type="time" aria-label="${W[d]}요일 시각"></div>`).join('');
 const rows=()=>{const y=$('vary').checked;$('rows').hidden=!y;for(let d=0;d<7;d++)$('v-'+d).hidden=!$('d-'+d).checked};
 $('daypick').onchange=rows;
 $('prows').className='rows';$('prows').innerHTML='<p>시간대별 내용 입력하기<br>입력한 시간대마다 따로 체크 가능</p><div class="hd"><i></i><span>내용</span><span>시각(선택)</span></div>'+Object.entries(SL).map(([s,n])=>`<div><b>${n}</b><input id="q-${s}" maxlength="40" autocomplete="off" placeholder="할 일" aria-label="${n} 내용"><input id="g-${s}" type="time" aria-label="${n} 시각"></div>`).join('');
-const modes=()=>{const m=$('multi').checked;$('prows').hidden=!m;$('when').hidden=$('timebox').hidden=m;rows()};
+const picked=()=>Object.keys(SL).filter(s=>$('s-'+s).checked);
+const modes=()=>{const m=$('multi').checked,w=picked().length>1;$('prows').hidden=!m;$('when').hidden=m;$('timebox').hidden=m||w;$('rows').classList.toggle('nt',w);rows()};
+$('slotpick').onchange=modes;
 $('multi').onchange=()=>{if($('multi').checked)$('vary').checked=false;modes()};$('vary').onchange=()=>{if($('vary').checked)$('multi').checked=false;modes()};
 const readParts=()=>{const o={};if($('multi').checked)for(const s in SL){const text=$('q-'+s).value.trim(),time=$('g-'+s).value;if(text||time)o[s]={text,time}}return o};
 const norm=o=>Object.keys(o||{}).sort().map(k=>[k,o[k].text||'',o[k].time||'']);
 const readBy=()=>{const o={};if($('vary').checked)for(let d=0;d<7;d++){const text=$('x-'+d).value.trim(),time=$('h-'+d).value;if($('d-'+d).checked&&(text||time))o[d]={text,time}}return o};
-const read=()=>({multi:$('multi').checked,parts:readParts(),vary:$('vary').checked,by:readBy(),id:editing,name:$('name').value,time:$('time').value,slot:document.querySelector('[name=slot]:checked')?.value||'am',days:[0,1,2,3,4,5,6].filter(d=>$('d-'+d).checked)});
-function open(v){editing=v.id||null;$('dt').textContent=editing?'루틴 수정':'루틴 추가';$('name').value=v.name||'';$('time').value=v.time||'';$('s-'+(v.slot||'am')).checked=true;
-  for(let d=0;d<7;d++){$('d-'+d).checked=v.days.includes(d);$('x-'+d).value=v.by?.[d]?.text||'';$('h-'+d).value=v.by?.[d]?.time||''}$('vary').checked=v.vary??Object.keys(v.by||{}).length>0;for(const s in SL){$('q-'+s).value=v.parts?.[s]?.text||'';$('g-'+s).value=v.parts?.[s]?.time||''}$('multi').checked=v.multi??Object.keys(v.parts||{}).length>0;modes();for(const i of['del','up','down'])$(i).hidden=!editing;$('err').hidden=true;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;if(!editing&&matchMedia('(pointer:fine)').matches)$('name').focus()}
+const read=()=>({multi:$('multi').checked,parts:$('multi').checked?readParts():picked().length>1?Object.fromEntries(picked().map(s=>[s,{text:'',time:''}])):{},vary:$('vary').checked,by:readBy(),id:editing,name:$('name').value,time:$('time').value,slot:picked()[0]||'',days:[0,1,2,3,4,5,6].filter(d=>$('d-'+d).checked)});
+function open(v){editing=v.id||null;$('dt').textContent=editing?'루틴 수정':'루틴 추가';$('name').value=v.name||'';$('time').value=v.time||'';const pk=Object.keys(v.parts||{}),txt=pk.some(s=>v.parts[s].text||v.parts[s].time);for(const s in SL)$('s-'+s).checked=pk.length&&!txt?pk.includes(s):v.slot===s;
+  for(let d=0;d<7;d++){$('d-'+d).checked=v.days.includes(d);$('x-'+d).value=v.by?.[d]?.text||'';$('h-'+d).value=v.by?.[d]?.time||''}$('vary').checked=v.vary??Object.keys(v.by||{}).length>0;for(const s in SL){$('q-'+s).value=v.parts?.[s]?.text||'';$('g-'+s).value=v.parts?.[s]?.time||''}$('multi').checked=v.multi??txt;modes();for(const i of['del','up','down'])$(i).hidden=!editing;$('err').hidden=true;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;if(!editing&&matchMedia('(pointer:fine)').matches)$('name').focus()}
 const all=[0,1,2,3,4,5,6];
-$('add').onclick=()=>{const h=new Date().getHours();open({slot:h<11?'am':h<14?'noon':h<18?'aft':'pm',days:all})};
+$('add').onclick=()=>{const h=new Date().getHours();open({parts:{},slot:h<11?'am':h<14?'noon':h<18?'aft':'pm',days:all})};
 $('cancel').onclick=()=>$('dlg').close();
-$('form').onsubmit=e=>{e.preventDefault();const v=read(),bad=!ready?'기록을 불러온 뒤 다시 저장하기':!v.name.trim()?'루틴 이름 입력하기':!v.days.length?'요일 하나 이상 선택하기':v.multi&&!Object.keys(v.parts).length?'시간대별 내용 하나 이상 입력하기':'';
+$('form').onsubmit=e=>{e.preventDefault();const v=read(),bad=!ready?'기록을 불러온 뒤 다시 저장하기':!v.name.trim()?'루틴 이름 입력하기':!v.multi&&!v.slot?'시간대 하나 이상 선택하기':!v.days.length?'요일 하나 이상 선택하기':v.multi&&!Object.keys(v.parts).length?'시간대별 내용 하나 이상 입력하기':'';
   $('err').textContent=bad;$('err').hidden=!bad;if(bad)return;v.name=v.name.trim();
-  if(editing&&R[editing]){const r={...R[editing],name:v.name,slot:v.slot,time:v.time},p=planOn(r,now);
-    if(JSON.stringify([p?.days,norm(p?.by),norm(p?.parts)])!==JSON.stringify([v.days,norm(v.by),norm(v.parts)]))r.plan=[...r.plan.filter(x=>x.from<now),{from:now,days:v.days,by:v.by,parts:v.parts}];R[r.id]=r;save('r',r.id)}
+  if(editing&&R[editing]){const r={...R[editing],name:v.name,slot:v.slot||R[editing].slot,time:v.time},p=planOn(r,now),was=occ(R[editing],now);
+    if(JSON.stringify([p?.days,norm(p?.by),norm(p?.parts)])!==JSON.stringify([v.days,norm(v.by),norm(v.parts)]))r.plan=[...r.plan.filter(x=>x.from<now),{from:now,days:v.days,by:v.by,parts:v.parts}];R[r.id]=r;save('r',r.id);
+    // 시간대를 바꿔도 오늘 이미 한 체크는 유지
+    const is=occ(r,now),D=L[now]?.done;if(D&&is.map(o=>o.key).join()!==was.map(o=>o.key).join()){const hit=was.filter(o=>D.includes(o.key)),mine=was.map(o=>o.key);
+      L[now]={date:now,done:[...D.filter(k=>!mine.includes(k)),...is.filter(o=>hit.some(h=>h.slot===o.slot)).map(o=>o.key)]};save('d',now)}}
   else create(v);
   $('dlg').close();draw()};
 $('del').onclick=()=>{const old=R[editing];if(!old||!ready)return;const id=old.id;if(old.from>=now)delete R[id];else R[id]={...old,until:now};save('r',id);$('dlg').close();draw();
