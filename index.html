@@ -71,7 +71,7 @@ body:not([data-v=today]) .t,body:not([data-v=calendar]) .c,body:not([data-v=rout
 .page h2{font-size:22px}.sub{margin:4px 0 14px;font-size:14px;color:var(--dim)}
 .row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 12px;padding:14px 0 16px;border-top:1px solid var(--line);align-items:center}.row b{font-size:17px}.row p{margin:0 0 8px;color:var(--dim);font-size:14px;grid-column:1/-1}
 .row u{height:4px;border-radius:2px;background:#e6e8ec;overflow:hidden;text-decoration:none}.row u i{display:block;height:100%;border-radius:2px;background:var(--pink)}.row span{font-size:14px}
-.move{margin-top:36px;border-top:1px solid var(--ink);padding-top:16px}.move h3{margin:0;font-size:17px;font-weight:600}.move textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;border:1px solid #a9afba;border-radius:10px;padding:12px;margin:0 0 10px;color:inherit;background:none}#bbox{margin-top:16px}#bmsg{min-height:24px;margin:10px 0 0;font-size:15px}
+.move{margin-top:36px;border-top:1px solid var(--ink);padding-top:16px}.move h3{margin:0;font-size:17px;font-weight:600}.move textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;border:1px solid #a9afba;border-radius:10px;padding:12px;margin:0 0 10px;color:inherit;background:none}.move .acts{margin-bottom:10px}.move .acts .main{margin:0}#bbox{margin-top:16px}#bmsg{min-height:24px;margin:10px 0 0;font-size:15px}
 .edit{justify-self:end;padding:0 16px;font-size:14px;border:1px solid #c5c9d1}
 .tabs{position:fixed;inset:auto 0 0;z-index:4;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(3,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
 .tabs a{display:grid;justify-items:center;gap:2px;padding:7px 0 5px;min-height:56px;color:#747a85;font-size:13px;text-decoration:none;border-radius:10px;-webkit-tap-highlight-color:transparent}.tabs svg{width:26px;height:26px}.tabs [aria-current]{color:var(--ink);font-weight:600;position:relative}.tabs [aria-current]::before{content:"";position:absolute;top:-7px;width:28px;height:3px;border-radius:0 0 3px 3px;background:var(--pt)}
@@ -79,7 +79,7 @@ body:not([data-v=today]) .t,body:not([data-v=calendar]) .c,body:not([data-v=rout
 </style>
 <section class="page c"><div class="in"><div class="mh"><h2 id="mt"></h2><button id="mp" aria-label="이전 달">‹</button><button id="mn" aria-label="다음 달">›</button></div><div class="cal" id="cal"></div><ul class="key" aria-label="달성률별 색깔"><li><i></i>0%</li><li><i class="l1"></i>1~39%</li><li><i class="l2"></i>40~69%</li><li><i class="l3"></i>70~99%</li><li><i class="full"></i>100%</li></ul><div class="fig" id="fig"></div></div></section>
 <section class="page r"><div class="in"><h2>루틴 관리</h2><p class="sub">막대는 이번 달 달성률</p><div id="sum"></div>
-<div class="move"><h3>기록 옮기기</h3><p class="sub" id="mvtip"></p><div class="acts"><button type="button" class="edit" id="bcopy">기록 복사하기</button><button type="button" class="edit" id="bopen">기록 붙여넣기</button></div>
+<div class="move"><h3>기록 백업</h3><p class="sub" id="mvtip"></p><div class="acts" id="bfiles" hidden><button type="button" class="main" id="bsave">백업 파일 저장하기</button><button type="button" class="edit" id="bload">백업 파일 불러오기</button><input type="file" id="bfile" accept=".json,application/json,text/plain" aria-label="백업 파일" hidden></div><div class="acts"><button type="button" class="edit" id="bcopy">기록 복사하기</button><button type="button" class="edit" id="bopen">기록 붙여넣기</button></div>
 <div id="bbox" hidden><label for="btext">복사한 기록</label><textarea id="btext" rows="4" autocomplete="off" spellcheck="false"></textarea><button type="button" class="main" id="bok">가져오기</button></div><p id="bmsg" role="status"></p></div></div></section>
 <nav class="tabs" id="tabs" aria-label="페이지"></nav>
 
@@ -234,15 +234,22 @@ $('slots').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.data
 $('chips').onclick=e=>{const b=e.target.closest('button');if(b){pick=b.dataset.s;draw()}};
 $('sum').onclick=e=>{const b=e.target.closest('button');if(b){const r=R[b.dataset.e];open({...r,days:(planOn(r,now)||r.plan[0]).days,by:(planOn(r,now)||r.plan[0]).by,parts:(planOn(r,now)||r.plan[0]).parts})}};
 // 기록 옮기기: 복사한 내용을 다른 곳에서 붙여넣으면 지금 기록과 합쳐진다
+const lastb=()=>{let d='';try{d=localStorage.getItem('routine-backup')||''}catch{}return'기록은 이 기기에만 저장 / 마지막 백업: '+(d||'없음')};
 const alone=!window.claude,say2=t=>$('bmsg').textContent=t;
-$('mvtip').textContent=alone?'기록은 이 기기에만 저장. 가끔 복사하여 메모장에 보관하기':'복사한 뒤 다른 링크의 매일 루틴에 붙여넣기';$('bopen').hidden=!alone;
+$('mvtip').textContent=alone?lastb():'복사한 뒤 다른 링크의 매일 루틴에 붙여넣기';$('bopen').hidden=!alone;
 $('bcopy').onclick=async()=>{if(!ready)return;const t=JSON.stringify({app:'routine',R,L});try{await navigator.clipboard.writeText(t);say2('기록 복사 완료')}catch{$('bbox').hidden=false;$('btext').value=t;$('btext').select();$('bok').hidden=!alone;say2('아래 글자를 모두 선택하여 복사하기')}};
 $('bopen').onclick=()=>{$('bbox').hidden=!$('bbox').hidden;$('btext').value='';say2('')};
-$('bok').onclick=()=>{try{const o=JSON.parse($('btext').value.trim());if(o.app!=='routine')throw 0;const dk=/^\d{4}-\d\d-\d\d$/,tx=(v,n)=>String(v??'').slice(0,n),tm=v=>/^\d\d:\d\d$/.test(v)?v:'',mp=(m,ok)=>Object.fromEntries(Object.entries(m||{}).filter(([k])=>ok(k)).map(([k,v])=>[k,{text:tx(v?.text,40),time:tm(v?.time)}]));let n=0;
+const take=t=>{try{const o=JSON.parse(t.trim());if(o.app!=='routine')throw 0;const dk=/^\d{4}-\d\d-\d\d$/,tx=(v,n)=>String(v??'').slice(0,n),tm=v=>/^\d\d:\d\d$/.test(v)?v:'',mp=(m,ok)=>Object.fromEntries(Object.entries(m||{}).filter(([k])=>ok(k)).map(([k,v])=>[k,{text:tx(v?.text,40),time:tm(v?.time)}]));let n=0;
   for(const[id,x]of Object.entries(o.R||{})){if(!/^[\w-]{1,40}$/.test(id)||!Array.isArray(x.plan)||!dk.test(x.from))continue;const plan=x.plan.filter(q=>dk.test(q.from)&&Array.isArray(q.days)).map(q=>({from:q.from,days:q.days.filter(d=>d>=0&&d<7&&Number.isInteger(d)),by:mp(q.by,k=>/^[0-6]$/.test(k)),parts:mp(q.parts,k=>k in SL)}));if(!plan.length)continue;
     R[id]={id,name:tx(x.name,40),slot:x.slot in SL?x.slot:'am',time:tm(x.time),from:x.from,plan,order:+x.order||0,...(dk.test(x.until)?{until:x.until}:{})};n++}
   for(const[k,x]of Object.entries(o.L||{}))if(dk.test(k)&&Array.isArray(x.done))L[k]={date:k,done:[...new Set([...(L[k]?.done||[]),...x.done.filter(v=>typeof v==='string')])]};
-  local();$('bbox').hidden=true;$('btext').value='';draw();say2(`루틴 ${n}개와 기록 가져오기 완료`)}catch{say2('복사한 기록이 아님: 처음부터 끝까지 다시 붙여넣기')}};
+  local();$('bbox').hidden=true;$('btext').value='';draw();say2(`루틴 ${n}개와 기록 가져오기 완료`)}catch{say2('매일 루틴의 기록이 아님: 다시 확인하기')}};
+$('bok').onclick=()=>take($('btext').value);$('bfiles').hidden=!alone;
+$('bload').onclick=()=>$('bfile').click();$('bfile').onchange=async e=>{const f=e.target.files[0];if(f)take(await f.text());e.target.value=''};
+$('bsave').onclick=async()=>{if(!ready)return;const f=new File([JSON.stringify({app:'routine',R,L})],`매일루틴-백업-${now}.json`,{type:'application/json'});
+  const ok=()=>{try{localStorage.setItem('routine-backup',now)}catch{}$('mvtip').textContent=lastb();say2('백업 파일 저장 완료')};
+  if(matchMedia('(pointer:coarse)').matches&&navigator.canShare?.({files:[f]})){try{await navigator.share({files:[f]});return ok()}catch(e){if(e.name==='AbortError')return say2('백업 취소')}}
+  const a=document.createElement('a');a.href=URL.createObjectURL(f);a.download=f.name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000);ok()};
 const go=k=>{sel=k;pick=null;if(k<=now)mon=k.slice(0,7);draw()};
 $('wp').onclick=()=>go(plus(sel,-1));$('wn').onclick=()=>go(plus(sel,1));$('now').onclick=()=>go(now);
 const route=()=>{const v=location.hash.slice(1);view=TABS.some(t=>t[0]===v)?v:'today';draw();scrollTo(0,0)};addEventListener('hashchange',route);
