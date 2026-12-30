@@ -85,6 +85,7 @@ dialog select{width:100%;height:48px;border:1px solid #a9afba;border-radius:10px
 .rw{display:flex;width:100%;align-items:center;gap:12px;text-align:left;padding:9px 0;min-height:58px;border-radius:0;border-bottom:1px solid var(--line)}.rw>span:first-child{flex:1}.rw strong{display:block;font-weight:500;font-size:16px;line-height:1.4}.rw small{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;line-height:1.4;color:var(--dim)}
 .pc{flex:none;width:52px;text-align:right;font-size:14px;font-variant-numeric:tabular-nums}.pc u{display:block;height:3px;border-radius:2px;background:#e6e8ec;margin-top:4px;text-decoration:none}.pc i{display:block;height:100%;border-radius:2px;background:var(--pink)}
 .mv{display:flex;gap:6px;flex:none}.mv button{width:44px;border:1px solid #c5c9d1;font-size:17px}.mv button:disabled{opacity:.3;cursor:default}.rw .go{flex:none;color:#a0a6b1;font-size:20px}
+#sy ol{margin:0;padding-left:20px}#sy li{padding:6px 0 10px 4px}#sy li a{color:var(--pink);font-weight:600;display:inline-block;padding:6px 0}#sy li small{display:block;font-size:14px;color:var(--dim)}#sy form{display:flex;gap:8px}#sy input{flex:1;height:48px;border:1px solid #a9afba;border-radius:10px;padding:0 12px;background:none}#syn{font-weight:400;font-size:14px;color:var(--dim);margin-left:8px}#syerr{font-size:15px;margin:8px 0 0}#syerr:empty{display:none}#sy+.move{margin-top:16px}
 .move{margin-top:36px;border-top:1px solid var(--ink);padding-top:16px}.move summary{font-size:17px;font-weight:600;min-height:44px;line-height:44px;cursor:pointer;margin-top:-8px}.move textarea{width:100%;font:16px/1.4 inherit;font-family:inherit;border:1px solid #a9afba;border-radius:10px;padding:12px;margin:0 0 10px;color:inherit;background:none}.move .acts{margin-bottom:10px}.move .acts .main{margin:0}#bbox{margin-top:16px}#bmsg{min-height:24px;margin:10px 0 0;font-size:15px}
 .edit{justify-self:end;padding:0 16px;font-size:14px;border:1px solid #c5c9d1}
 .tabs{position:fixed;inset:auto 0 0;z-index:4;background:#fff;border-top:1px solid var(--line);display:grid;grid-template-columns:repeat(4,1fr);padding:6px 8px calc(6px + env(safe-area-inset-bottom,0px))}
@@ -94,6 +95,9 @@ dialog select{width:100%;height:48px;border:1px solid #a9afba;border-radius:10px
 <section class="page c"><div class="in"><div class="mh"><h2 id="mt"></h2><button id="mp" aria-label="이전 달">‹</button><button id="mn" aria-label="다음 달">›</button></div><div class="cal" id="cal"></div><ul class="key" aria-label="달성률별 색깔"><li><i></i>0%</li><li><i class="l1"></i>1~39%</li><li><i class="l2"></i>40~69%</li><li><i class="l3"></i>70~99%</li><li><i class="full"></i>100%</li></ul><div class="fig" id="fig"></div><div id="mlist"></div></div></section>
 <section class="page gp"><div class="in"><h2>목표</h2><div id="goals"></div><details class="move" id="gold"><summary>지난 목표</summary><div id="gpast"></div></details></div></section>
 <section class="page r"><div class="in"><div class="mgh"><h2>루틴 관리</h2><button type="button" class="edit" id="sort" aria-pressed="false">순서 바꾸기</button></div><p class="sub" id="mgs"></p><div id="sum"></div>
+<details class="move" id="sy" hidden><summary>기기 연동<span id="syn"></span></summary>
+<div id="syoff"><p class="sub">휴대폰과 컴퓨터에서 각각 한 번씩 연결하기</p><ol><li><a href="https://github.com/new?name=routine-data&amp;visibility=private&amp;description=%EB%A7%A4%EC%9D%BC%20%EB%A3%A8%ED%8B%B4%20%EA%B8%B0%EB%A1%9D" target="_blank" rel="noopener">비공개 저장소 만들기</a><small>처음 한 번만. Private 확인 후 Create repository 누르기</small></li><li><a href="https://github.com/settings/personal-access-tokens/new?name=routine-sync&amp;description=routine-data&amp;expires_in=366&amp;contents=write" target="_blank" rel="noopener">연결 열쇠 만들기</a><small>Only select repositories에서 routine-data 선택 후 Generate token 누르기</small></li><li><label for="sytok">연결 열쇠 붙여넣기</label><form id="syform"><input id="sytok" type="password" autocomplete="off" spellcheck="false" placeholder="github_pat_…"><button class="main">연결하기</button></form></li></ol><p class="sub">연결 열쇠는 이 기기에만 저장. 다른 사람에게 보내지 않기</p></div>
+<div id="syon" hidden><p class="sub" id="syst"></p><div class="acts"><button type="button" class="main" id="synow">지금 맞추기</button><button type="button" class="edit" id="syout">연동 끊기</button></div></div><p id="syerr" role="status"></p></details>
 <details class="move"><summary>기록 백업</summary><p class="sub" id="mvtip"></p><div class="acts" id="bfiles" hidden><button type="button" class="main" id="bsave">백업 파일 저장하기</button><button type="button" class="edit" id="bload">백업 파일 불러오기</button><input type="file" id="bfile" accept=".json,application/json,text/plain" aria-label="백업 파일" hidden></div><div class="acts"><button type="button" class="edit" id="bcopy">기록 복사하기</button><button type="button" class="edit" id="bopen">기록 붙여넣기</button></div>
 <div id="bbox" hidden><label for="btext">복사한 기록</label><textarea id="btext" rows="4" autocomplete="off" spellcheck="false"></textarea><button type="button" class="main" id="bok">가져오기</button></div><p id="bmsg" role="status"></p></details></div></section>
 <nav class="tabs" id="tabs" aria-label="페이지"></nav>
@@ -176,7 +180,42 @@ const rate=k=>{const a=list(k);return a.length?a.filter(o=>isDone(o.key,k)).leng
 function streak(r){let n=0,k=now;if(due(r,k)&&!whole(r,k))k=plus(k,-1);
   for(;k>=r.from;k=plus(k,-1)){if(!due(r,k))continue;if(!whole(r,k))break;n++}return n}
 
-function local(){try{localStorage.setItem('routine-v1',JSON.stringify({R,L,G}))}catch{}}
+// 기기 연동: 항목마다 고친 시각(M)을 남기고, 두 기기의 기록을 항목별로 더 나중에 고친 쪽으로 합친다
+let M={},shade={},cfg=null,busy=false,again2=false,st2=0,synced='';
+const flat=(R,L,G)=>{const o={};for(const i in R)o['r:'+i]=JSON.stringify(R[i]);for(const i in G)o['g:'+i]=JSON.stringify(G[i]);
+  for(const k in L){for(const d of L[k].done||[])o['c:'+k+':'+d]='1';if(L[k].memo)o['m:'+k]=L[k].memo}return o};
+const unflat=o=>{const R={},L={},G={};for(const q in o){const t=q[0],i=q.slice(2);if(t==='r')R[i]=JSON.parse(o[q]);else if(t==='g')G[i]=JSON.parse(o[q]);else{const k=i.slice(0,10);L[k]??={date:k,done:[]};if(t==='c')L[k].done.push(i.slice(11));else L[k].memo=o[q]}}return{R,L,G}};
+const merge=(a,am,b,bm)=>{const o={},m={};for(const q of new Set([...Object.keys(a),...Object.keys(b),...Object.keys(am),...Object.keys(bm)])){const x=am[q]||0,y=bm[q]||0,v=x===y?a[q]??b[q]:x>y?a[q]:b[q];if(v!==undefined)o[q]=v;if(x||y)m[q]=Math.max(x,y)}return{o,m}};
+const same=(a,b)=>{const x=Object.keys(a);return x.length===Object.keys(b).length&&x.every(k=>a[k]===b[k])};
+function mark(){const f=flat(R,L,G),t=Date.now();let c=0;for(const q of new Set([...Object.keys(f),...Object.keys(shade)]))if(f[q]!==shade[q]){M[q]=t;c++}shade=f;return c}
+const store=()=>{try{localStorage.setItem('routine-v1',JSON.stringify({R,L,G,M}))}catch{}};
+function local(){const c=mark();store();if(c&&cfg){clearTimeout(st2);st2=setTimeout(sync,2500)}}
+const api=(u,o={})=>fetch('https://api.github.com'+u,{cache:'no-store',signal:AbortSignal.timeout?.(20000),...o,headers:{Authorization:'Bearer '+cfg.tok,Accept:'application/vnd.github+json'}});
+const b64=t=>{const b=new TextEncoder().encode(t);let s='';for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));return btoa(s)};
+const unb64=t=>new TextDecoder().decode(Uint8Array.from(atob(t.replace(/\s/g,'')),c=>c.charCodeAt()));
+const oops=(s,w)=>Object.assign(new Error(),{say:s===401?'연결 열쇠가 맞지 않거나 기한이 지남: 새로 만들어 다시 연결하기':s===404?'routine-data 저장소를 찾을 수 없음: 저장소와 열쇠의 저장소 선택 확인하기':s===403?(w?'저장 권한 없음: 열쇠의 Contents 권한을 Read and write로 바꾸기':'깃허브 접속 제한: 잠시 뒤 다시 시도하기'):'깃허브 연결 오류: 잠시 뒤 다시 시도하기',stop:s===401});
+async function sync(){
+  if(!cfg||!ready)return;if(busy){again2=true;return}busy=true;clearTimeout(st2);flush();showSync('맞추는 중');
+  try{const file=`/repos/${encodeURIComponent(cfg.who)}/routine-data/contents/data.json`;
+    for(let n=0;;n++){
+      const g=await api(file);let sha,o={},m={};
+      if(g.ok){const j=await g.json();sha=j.sha;let t=j.content;if(!t&&j.size){const q=await api(`/repos/${encodeURIComponent(cfg.who)}/routine-data/git/blobs/${sha}`);if(!q.ok)throw oops(q.status);t=(await q.json()).content}const d=JSON.parse(unb64(t));o=d.o||{};m=d.m||{}}
+      else if(g.status===404){const q=await api(`/repos/${encodeURIComponent(cfg.who)}/routine-data`);if(!q.ok)throw oops(q.status);if(!(await q.json()).private)throw Object.assign(new Error(),{say:'routine-data 저장소가 공개 상태: Private으로 바꾼 뒤 연결하기'})}
+      else throw oops(g.status);
+      flush();mark();const z=merge(shade,M,o,m),old=Date.now()-60*864e5;for(const q in z.m)if(z.m[q]<old)delete z.m[q];
+      if(!same(z.o,shade)){({R,L,G}=unflat(z.o));shade=flat(R,L,G);M=z.m;store();draw()}else{M=z.m;store()}
+      if(same(z.o,o)&&same(z.m,m)&&sha)break;
+      const w=await api(file,{method:'PUT',body:JSON.stringify({message:'기록 맞추기',content:b64(JSON.stringify({v:1,o:z.o,m:z.m})),...(sha?{sha}:{})})});
+      if(w.ok)break;if((w.status===409||w.status===422)&&n<4){await new Promise(f=>setTimeout(f,400+Math.random()*800));continue}throw oops(w.status,1)}
+    synced=new Date().toTimeString().slice(0,5);showSync('')}
+  catch(e){showSync(e.say||'인터넷 연결 안 됨: 연결되면 자동으로 맞추기');if(e.stop)note('기기 연동 끊김: 루틴 관리의 기기 연동에서 다시 연결하기')}
+  busy=false;if(again2){again2=false;sync()}
+}
+function showSync(t){$('syoff').hidden=!!cfg;$('syon').hidden=!cfg;$('syn').textContent=cfg?'연결됨':'';$('syst').textContent=cfg?`깃허브 ${cfg.who} / 마지막 연동 ${synced||'없음'}`:'';$('syerr').textContent=t}
+async function link(tok){cfg={tok,who:''};try{const u=await api('/user');if(!u.ok)throw oops(u.status);cfg.who=(await u.json()).login;await sync();if(!synced)throw{say:$('syerr').textContent};try{localStorage.setItem('routine-sync',JSON.stringify(cfg))}catch{}note('');showSync('연동 완료')}
+  catch(e){cfg=null;showSync(e.say||'인터넷 연결 확인 후 다시 시도하기')}}
+$('syform').onsubmit=e=>{e.preventDefault();const t=$('sytok').value.trim();if(!/^[\w-]{20,}$/.test(t))return showSync('연결 열쇠를 처음부터 끝까지 붙여넣기');$('sytok').value='';synced='';showSync('연결하는 중');link(t)};
+$('synow').onclick=()=>sync();$('syout').onclick=()=>{cfg=null;synced='';try{localStorage.removeItem('routine-sync')}catch{}showSync('이 기기의 연동 끊기 완료. 기록은 그대로 유지')};
 async function save(kind,id){ // 문서마다 한 번에 하나씩 저장
   const p=kind+id;if(!col){local();return}
   if(pend.has(p)){pend.set(p,true);return}
@@ -321,7 +360,7 @@ $('gform').onsubmit=e=>{e.preventDefault();const t=$('gtext').value.trim(),s=$('
 $('gdel').onclick=()=>{const g=G[gid],id=gid;if(!g)return;gset(id,null);$('gdlg').close();draw();toast('목표 삭제 완료',()=>{gset(id,g);draw()})};
 
 // 기록 옮기기: 복사한 내용을 다른 곳에서 붙여넣으면 지금 기록과 합쳐진다
-const lastb=()=>{let d='';try{d=localStorage.getItem('routine-backup')||''}catch{}return'기록은 이 기기에만 저장 / 마지막 백업: '+(d||'없음')};
+const lastb=()=>{let d='';try{d=localStorage.getItem('routine-backup')||''}catch{}return'마지막 백업: '+(d||'없음')};
 const alone=!window.claude,say2=t=>$('bmsg').textContent=t;
 $('mvtip').textContent=alone?lastb():'복사한 뒤 다른 링크의 매일 루틴에 붙여넣기';$('bopen').hidden=!alone;
 $('bcopy').onclick=async()=>{if(!ready)return;const t=JSON.stringify({app:'routine',R,L,G});try{await navigator.clipboard.writeText(t);say2('기록 복사 완료')}catch{$('bbox').hidden=false;$('btext').value=t;$('btext').select();$('bok').hidden=!alone;say2('아래 글자를 모두 선택하여 복사하기')}};
@@ -356,8 +395,9 @@ hot?.ready?hot.ready(back):back(hot?.data);
   const slow=setTimeout(()=>note('불러오기 지연: 인터넷 연결 확인하기'),10000);
   let db=null,id=null;
   try{db=await window.claude?.use('db');const u=db&&await claude.use('user');id=u&&await u.id()}catch{}
-  if(!db||!id){clearTimeout(slow);try{const o=JSON.parse(localStorage.getItem('routine-v1'));if(o){R=o.R||{};L=o.L||{};G=o.G||{}}}catch{}
-    ready=true;if(alone)navigator.storage?.persist?.();else note('현재 기기에만 저장 중: 다른 기기에서도 사용하려면 Claude에 로그인하기');draw();return}
+  if(!db||!id){clearTimeout(slow);try{const o=JSON.parse(localStorage.getItem('routine-v1'));if(o){R=o.R||{};L=o.L||{};G=o.G||{};M=o.M||{}}}catch{}
+    shade=flat(R,L,G);
+    ready=true;if(alone){navigator.storage?.persist?.();$('sy').hidden=false;try{cfg=JSON.parse(localStorage.getItem('routine-sync'))}catch{}showSync('');if(cfg)sync();setInterval(()=>{if(!document.hidden)sync()},45000);addEventListener('online',sync);document.addEventListener('visibilitychange',()=>{if(cfg&&(!document.hidden||st2))sync()})}else note('현재 기기에만 저장 중: 다른 기기에서도 사용하려면 Claude에 로그인하기');draw();return}
   col={r:db.collection('data/users/'+id),d:db.collection('data/users/'+id+'/lists/days'),g:db.collection('data/users/'+id+'/lists/goals')};
   const got={};
   const sub=(kind,put)=>col[kind].onSnapshot(s=>{
