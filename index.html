@@ -75,7 +75,7 @@ body:not([data-v=today]) .t,body:not([data-v=calendar]) .c,body:not([data-v=rout
 .mgh{display:flex;justify-content:space-between;align-items:center;gap:12px}#sort[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
 .gh{display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--ink);margin-top:18px;min-height:44px}.gh h3{margin:0;font-size:16px;font-weight:600}.gh h3 span{color:var(--dim);font-weight:400;margin-left:6px}.gh button{font-size:14px;padding:0 0 0 20px;color:var(--pink);font-weight:500}
 .gs{margin-top:26px}.gs .gh{margin-top:0;align-items:baseline;padding-bottom:8px;min-height:0}.gs .gh em{font-style:normal;font-size:14px;color:var(--dim)}.gs ul{list-style:none;margin:0;padding:0}.gs li{display:flex;align-items:center;border-bottom:1px solid var(--line);--fl:var(--pink)}.gs .tick{min-height:56px;padding:9px 0}.gs .tick strong{white-space:pre-line}.gs li>button:last-child{flex:none;font-size:14px;color:var(--dim);padding:0 0 0 14px}
-.ga{display:flex;gap:8px;margin-top:10px}.ga input{flex:1;height:44px;border:1px solid #c5c9d1;border-radius:10px;padding:0 12px;background:none}.ga button{flex:none;border:1px solid #c5c9d1;padding:0 16px;font-size:15px}.carry{font-size:14px;color:var(--pink);font-weight:500;padding:0;margin-top:4px}
+.ga{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}.ga .gd{display:none;flex:0 0 100%;align-items:center;gap:10px;font-size:14px;font-weight:400;margin:0}.ga .gd input{flex:1}.ga:has(>input:not(:placeholder-shown)) .gd{display:flex}.tick small.do{color:#c93a1c;font-weight:500}.ga input{flex:1;height:44px;border:1px solid #c5c9d1;border-radius:10px;padding:0 12px;background:none}.ga button{flex:none;border:1px solid #c5c9d1;padding:0 16px;font-size:15px}.carry{font-size:14px;color:var(--pink);font-weight:500;padding:0;margin-top:4px}
 #gpast h4{font-size:14px;font-weight:600;margin:14px 0 4px}#gpast p{margin:0;padding:4px 0;font-size:15px;white-space:pre-line}#gpast p.un{color:var(--dim)}dialog textarea{width:100%;font:inherit;color:inherit;border:1px solid #a9afba;border-radius:10px;padding:10px 14px;margin-bottom:18px;background:none}
 .memo{max-width:1240px;margin:28px auto 0;padding:0 max(16px,4vw)}.memo textarea{display:block;width:100%;font:inherit;color:inherit;background:none;border:1px solid #c5c9d1;border-radius:10px;padding:10px 12px;resize:vertical}
 dialog select{width:100%;height:48px;border:1px solid #a9afba;border-radius:10px;-webkit-appearance:none;appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' fill='none' stroke='%23626873' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M1.5 1.5 6 6l4.5-4.5'/%3E%3C/svg%3E") no-repeat right 14px center;padding:0 34px 0 14px;margin-bottom:18px}
@@ -132,7 +132,7 @@ input[type=date]{-webkit-appearance:none;appearance:none}input[type=time]{-webki
 <p id="err" role="alert" hidden></p>
 <div class="acts"><button type="button" id="del">삭제</button><button type="button" id="dup">복제</button><button type="button" id="cancel">닫기</button><button type="button" id="more" class="edit">저장 후 계속 추가</button><button class="main">저장</button></div>
 </form></dialog>
-<dialog id="gdlg" aria-labelledby="gt"><form id="gform" novalidate><h2 id="gt" tabindex="-1" autofocus>목표 수정</h2><label for="gtext">내용</label><textarea id="gtext" rows="3" maxlength="120"></textarea><label for="gscope">기간</label><select id="gscope"></select><div class="acts"><button type="button" id="gdel">삭제</button><button type="button" id="gcancel">닫기</button><button class="main">저장</button></div></form></dialog>
+<dialog id="gdlg" aria-labelledby="gt"><form id="gform" novalidate><h2 id="gt" tabindex="-1" autofocus>목표 수정</h2><label for="gtext">내용</label><textarea id="gtext" rows="3" maxlength="120"></textarea><label for="gdue">목표 날짜(선택)</label><input id="gdue" type="date"><label for="gscope">기간</label><select id="gscope"></select><div class="acts"><button type="button" id="gdel">삭제</button><button type="button" id="gcancel">닫기</button><button class="main">저장</button></div></form></dialog>
 <div id="toast" role="status" hidden><span></span><button>되돌리기</button></div>
 
 <script>
@@ -224,8 +224,8 @@ function draw(){
         :`<button type="button" class="rw" id="e-${I}" data-e="${I}" aria-label="${N} 수정, ${T?nx:`이번 달 ${x.length}번 중 ${y}번`}">${txt}${T?`<span class="nx ${nx==='할 차례'?'do':''}">${nx}</span>`:`<span class="pc">${P}%<u><i style="width:${P}%"></i></u></span>`}<span class="go" aria-hidden="true">›</span></button>`}).join('')}).join('');
   if(memoDay!==sel||document.activeElement!==$('memo')&&!dirty){memoDay=sel;$('memo').value=L[sel]?.memo||''}$('memo').disabled=!ready;$('memol').textContent=`${lab} 메모`;
   const mo=mon,ev2=Object.values(R).filter(r=>!r.until&&(planOn(r,now)||r.plan[0]).every).sort(by).flatMap(r=>{const p=planOn(r,now)||r.plan[0],o=[];for(let i=0;i<600;i++){const a=addM(p.start,i*p.every);if(a.slice(0,7)>mo)break;if(a.slice(0,7)===mo){const d=turn(r,a).done||Object.keys(L).filter(x=>x>=a&&x<addM(p.start,(i+1)*p.every)&&isDone(r.id,x))[0];o.push({a,r,d})}}return o}).sort((x,y)=>x.a<y.a?-1:1);
-  const me=ks.filter(k=>L[k]?.memo);
-  $('mlist').innerHTML=(ev2.length?`<div class="ml"><h3>정기 루틴</h3>${ev2.map(o=>`<button type="button" data-k="${o.d||(o.a>now?now:o.a)}"><span>${dt(o.a).getDate()}일</span><span>${esc(o.r.name)}</span><em class="${!o.d&&o.a<=now?'do':''}">${o.d?md(o.d)+' 완료':o.a<=now?'할 차례':'예정'}</em></button>`).join('')}</div>`:'')+(me.length?`<div class="ml"><h3>메모</h3>${me.map(k=>`<button type="button" data-k="${k}"><span>${dt(k).getDate()}일</span><span>${esc(L[k].memo)}</span></button>`).join('')}</div>`:'');
+  const gd=Object.values(G).filter(g=>g.due?.slice(0,7)===mon).sort(gsort),me=ks.filter(k=>L[k]?.memo);
+  $('mlist').innerHTML=(ev2.length?`<div class="ml"><h3>정기 루틴</h3>${ev2.map(o=>`<button type="button" data-k="${o.d||(o.a>now?now:o.a)}"><span>${dt(o.a).getDate()}일</span><span>${esc(o.r.name)}</span><em class="${!o.d&&o.a<=now?'do':''}">${o.d?md(o.d)+' 완료':o.a<=now?'할 차례':'예정'}</em></button>`).join('')}</div>`:'')+(gd.length?`<div class="ml"><h3>목표 날짜</h3>${gd.map(g=>`<button type="button" data-goal="1"><span>${dt(g.due).getDate()}일</span><span>${esc(g.text)}</span><em class="${!g.done&&g.due<=now?'do':''}">${g.done?'달성':GS[g.scope]}</em></button>`).join('')}</div>`:'')+(me.length?`<div class="ml"><h3>메모</h3>${me.map(k=>`<button type="button" data-k="${k}"><span>${dt(k).getDate()}일</span><span>${esc(L[k].memo)}</span></button>`).join('')}</div>`:'');
   drawGoals();
   document.body.dataset.v=view;
   $('tabs').innerHTML=TABS.map(([v,t,g])=>`<a href="#${v}" id="tab-${v}" ${v===view?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${g}</svg>${t}</a>`).join('');
@@ -291,24 +291,25 @@ $('sum').onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.datase
 const GS={week:'이번 주',month:'이번 달',year:'올해',final:'최종 목표'};
 const gp=s=>s==='week'?plus(now,-((dt(now).getDay()+6)%7)):s==='month'?now.slice(0,7):s==='year'?now.slice(0,4):'final';
 const gl=(s,p)=>s==='week'?md(p)+' ~ '+md(plus(p,6)):s==='month'?`${p.slice(0,4)}년 ${+p.slice(5)}월`:s==='year'?p+'년':'';
-const gsort=(a,b)=>(a.order-b.order)||(a.id<b.id?-1:1);
-$('goals').innerHTML=Object.entries(GS).map(([s,t])=>`<section class="gs"><div class="gh"><h3>${t}<span id="gn-${s}"></span></h3><em id="gl-${s}"></em></div><ul id="gu-${s}"></ul><button type="button" class="carry" id="gc-${s}" data-c="${s}" hidden></button><form class="ga" data-s="${s}"><input id="gi-${s}" maxlength="120" autocomplete="off" placeholder="${{week:'이번 주에 이룰 것',month:'이번 달에 이룰 것',year:'올해 이룰 것',final:'언젠가 꼭 이룰 것'}[s]}" aria-label="${t} 목표"><button>추가</button></form></section>`).join('');
+const dday=g=>{if(!g.due)return'';const n=Math.round((dt(g.due)-dt(now))/864e5);return md(g.due)+(n>0?`까지 · D-${n}`:n?` 목표 · ${-n}일 지남`:'까지 · 오늘')};
+const gsort=(a,b)=>((a.due||'9')<(b.due||'9')?-1:(a.due||'9')>(b.due||'9')?1:0)||(a.order-b.order)||(a.id<b.id?-1:1);
+$('goals').innerHTML=Object.entries(GS).map(([s,t])=>`<section class="gs"><div class="gh"><h3>${t}<span id="gn-${s}"></span></h3><em id="gl-${s}"></em></div><ul id="gu-${s}"></ul><button type="button" class="carry" id="gc-${s}" data-c="${s}" hidden></button><form class="ga" data-s="${s}"><input id="gi-${s}" maxlength="120" autocomplete="off" placeholder="${{week:'이번 주에 이룰 것',month:'이번 달에 이룰 것',year:'올해 이룰 것',final:'언젠가 꼭 이룰 것'}[s]}" aria-label="${t} 목표"><button>추가</button><label class="gd" for="gy-${s}">목표 날짜(선택)<input id="gy-${s}" type="date"></label></form></section>`).join('');
 $('gscope').innerHTML=Object.entries(GS).map(([s,t])=>`<option value="${s}">${t}</option>`).join('');
 const past=s=>Object.values(G).filter(g=>g.scope===s&&g.p<gp(s));
 function drawGoals(){for(const s in GS){const p=gp(s),q=Object.values(G).filter(g=>g.scope===s&&g.p===p).sort(gsort),u=s==='final'?[]:past(s).filter(g=>!g.done);
   $('gn-'+s).textContent=q.length?`${q.filter(g=>g.done).length}/${q.length}`:'';$('gl-'+s).textContent=gl(s,p);
-  $('gu-'+s).innerHTML=q.map(g=>{const I=esc(g.id);return`<li><button type="button" class="tick" id="gk-${I}" data-gk="${I}" aria-pressed="${!!g.done}">${stamp}<span><strong>${esc(g.text)}</strong>${g.done?`<small>${md(g.done)} 달성</small>`:''}</span></button><button type="button" id="ge-${I}" data-ge="${I}" aria-label="${esc(g.text)} 수정">수정</button></li>`}).join('');
+  $('gu-'+s).innerHTML=q.map(g=>{const I=esc(g.id);return`<li><button type="button" class="tick" id="gk-${I}" data-gk="${I}" aria-pressed="${!!g.done}">${stamp}<span><strong>${esc(g.text)}</strong>${g.done?`<small>${md(g.done)} 달성</small>`:g.due?`<small class="${g.due<=now?'do':''}">${dday(g)}</small>`:''}</span></button><button type="button" id="ge-${I}" data-ge="${I}" aria-label="${esc(g.text)} 수정">수정</button></li>`}).join('');
   $('gc-'+s).hidden=!u.length;$('gc-'+s).textContent=`지난 미완료 목표 ${u.length}개 가져오기`}
   const o=['week','month','year'].flatMap(s=>[...new Set(past(s).map(g=>g.p))].map(p=>[s,p])).sort((a,b)=>a[1]<b[1]?1:-1);$('gold').hidden=!o.length;
   $('gpast').innerHTML=o.map(([s,p])=>`<h4>${gl(s,p)}</h4>`+past(s).filter(g=>g.p===p).sort(gsort).map(g=>`<p class="${g.done?'':'un'}">${g.done?'✓':'–'} ${esc(g.text)}</p>`).join('')).join('')}
 const gset=(id,o)=>{if(o)G[id]={...G[id],...o};else delete G[id];save('g',id)};let gid=null;
 $('goals').onsubmit=e=>{e.preventDefault();const s=e.target.dataset.s,i=$('gi-'+s),t=i.value.trim();if(!t||!ready)return;const id='g'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
-  gset(id,{id,scope:s,p:gp(s),text:t,done:'',order:Math.max(0,...Object.values(G).map(g=>g.order||0))+1});i.value='';draw();i.focus()};
+  gset(id,{id,scope:s,p:gp(s),text:t,due:$('gy-'+s).value||'',done:'',order:Math.max(0,...Object.values(G).map(g=>g.order||0))+1});i.value='';$('gy-'+s).value='';draw();i.focus()};
 $('goals').onclick=e=>{const b=e.target.closest('button');if(!b||!ready)return;const{gk,ge,c}=b.dataset;
-  if(gk){gset(gk,{done:G[gk].done?'':now});draw()}else if(ge){gid=ge;$('gtext').value=G[ge].text;$('gscope').value=G[ge].scope;$('gdlg').showModal()}
+  if(gk){gset(gk,{done:G[gk].done?'':now});draw()}else if(ge){gid=ge;$('gtext').value=G[ge].text;$('gscope').value=G[ge].scope;$('gdue').value=G[ge].due||'';$('gdlg').showModal()}
   else if(c){past(c).filter(g=>!g.done).forEach(g=>gset(g.id,{p:gp(c)}));draw()}};
 $('gcancel').onclick=()=>$('gdlg').close();
-$('gform').onsubmit=e=>{e.preventDefault();const t=$('gtext').value.trim(),s=$('gscope').value,g=G[gid];if(!t){$('gtext').focus();return}if(g)gset(gid,{text:t,...(s!==g.scope?{scope:s,p:gp(s)}:{})});$('gdlg').close();draw()};
+$('gform').onsubmit=e=>{e.preventDefault();const t=$('gtext').value.trim(),s=$('gscope').value,g=G[gid];if(!t){$('gtext').focus();return}if(g)gset(gid,{text:t,due:$('gdue').value||'',...(s!==g.scope?{scope:s,p:gp(s)}:{})});$('gdlg').close();draw()};
 $('gdel').onclick=()=>{const g=G[gid],id=gid;if(!g)return;gset(id,null);$('gdlg').close();draw();toast('목표 삭제 완료',()=>{gset(id,g);draw()})};
 
 // 기록 옮기기: 복사한 내용을 다른 곳에서 붙여넣으면 지금 기록과 합쳐진다
@@ -321,7 +322,7 @@ const take=t=>{try{const o=JSON.parse(t.trim());if(o.app!=='routine')throw 0;con
   for(const[id,x]of Object.entries(o.R||{})){if(!/^[\w-]{1,40}$/.test(id)||!Array.isArray(x.plan)||!dk.test(x.from))continue;const plan=x.plan.filter(q=>dk.test(q.from)&&Array.isArray(q.days)).map(q=>({from:q.from,days:q.days.filter(d=>d>=0&&d<7&&Number.isInteger(d)),by:mp(q.by,k=>/^[0-6]$/.test(k)),parts:mp(q.parts,k=>k in SL),...(EV[q.every]&&dk.test(q.start)?{every:+q.every,start:q.start}:{})}));if(!plan.length)continue;
     R[id]={id,name:tx(x.name,40),memo:tx(x.memo,60),slot:x.slot in SL?x.slot:'am',time:tm(x.time),from:x.from,plan,order:+x.order||0,...(dk.test(x.until)?{until:x.until}:{})};n++}
   for(const[k,x]of Object.entries(o.L||{}))if(dk.test(k)&&Array.isArray(x.done))L[k]={date:k,done:[...new Set([...(L[k]?.done||[]),...x.done.filter(v=>typeof v==='string')])],...(L[k]?.memo||x.memo?{memo:L[k]?.memo||tx(x.memo,300)}:{})};
-  for(const[id,x]of Object.entries(o.G||{}))if(/^[\w-]{1,40}$/.test(id)&&x.scope in GS&&typeof x.text==='string'&&/^(\d{4}(-\d\d){0,2}|final)$/.test(x.p))G[id]={id,scope:x.scope,p:x.p,text:tx(x.text,120),order:+x.order||0,done:dk.test(x.done)?x.done:''};
+  for(const[id,x]of Object.entries(o.G||{}))if(/^[\w-]{1,40}$/.test(id)&&x.scope in GS&&typeof x.text==='string'&&/^(\d{4}(-\d\d){0,2}|final)$/.test(x.p))G[id]={id,scope:x.scope,p:x.p,text:tx(x.text,120),order:+x.order||0,due:dk.test(x.due)?x.due:'',done:dk.test(x.done)?x.done:''};
   local();$('bbox').hidden=true;$('btext').value='';draw();say2(`루틴 ${n}개와 기록 가져오기 완료`)}catch{say2('매일 루틴의 기록이 아님: 다시 확인하기')}};
 $('bok').onclick=()=>take($('btext').value);$('bfiles').hidden=!alone;
 $('bload').onclick=()=>$('bfile').click();$('bfile').onchange=async e=>{const f=e.target.files[0];if(f)take(await f.text());e.target.value=''};
@@ -332,7 +333,7 @@ $('bsave').onclick=async()=>{if(!ready)return;const f=new File([JSON.stringify({
 const go=k=>{flush();sel=k;pick=null;if(k<=now)mon=k.slice(0,7);draw()};
 $('wp').onclick=()=>go(plus(sel,-1));$('wn').onclick=()=>go(plus(sel,1));$('now').onclick=()=>go(now);
 const route=()=>{const v=location.hash.slice(1);view=TABS.some(t=>t[0]===v)?v:'today';draw();scrollTo(0,0)};addEventListener('hashchange',()=>{flush();route()});
-$('mlist').onclick=$('cal').onclick=e=>{const b=e.target.closest('button');if(b){go(b.dataset.k);location.hash='today'}};
+$('mlist').onclick=$('cal').onclick=e=>{const b=e.target.closest('button');if(b?.dataset.goal)location.hash='goals';else if(b){go(b.dataset.k);location.hash='today'}};
 const mv=n=>{const[y,m]=mon.split('-').map(Number);mon=key(new Date(y,m-1+n,1)).slice(0,7);draw()};$('mp').onclick=()=>mv(-1);$('mn').onclick=()=>mv(1);
 const roll=()=>{const t=today();if(t!==now){if(sel===now)sel=t;if(mon===now.slice(0,7))mon=t.slice(0,7);now=t;draw()}};
 setInterval(roll,30000);document.addEventListener('visibilitychange',roll);
