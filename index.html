@@ -44,8 +44,8 @@ body:not([data-v=today]) .t,body:not([data-v=calendar]) .c,body:not([data-v=rout
 
 <style>
 .chips{display:none}
-@media(max-width:639px){.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin:14px 16px 0;border-bottom:1px solid var(--line)}.chips button{padding:8px 0 10px;line-height:1.35;border-radius:0;font-size:15px;color:var(--dim);margin-bottom:-1px;border-bottom:2px solid transparent}.chips small{display:block;font-size:13px;font-variant-numeric:tabular-nums}.chips [aria-pressed=true]{color:var(--ink);border-color:var(--pt);font-weight:600}.slots.one .slot h2{display:none}
-.slots.one .slot:not(.on),.slots:not(.one) .slot.emp{display:none}.slot .tick{min-height:72px}.slot .tick strong{font-size:18px}}
+@media(max-width:639px){.chips{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));margin:14px 16px 0;border-bottom:1px solid var(--line)}.chips button{padding:8px 0 10px;line-height:1.35;border-radius:0;font-size:15px;color:var(--dim);margin-bottom:-1px;border-bottom:2px solid transparent}.chips small{display:block;font-size:13px;font-variant-numeric:tabular-nums}.chips [aria-pressed=true]{color:var(--ink);border-color:var(--pt);font-weight:600}.slots.one .slot.on h2{display:none}
+.slots.one .slot:not(.on):not(.also),.slots:not(.one) .slot.emp{display:none}.slot .tick{min-height:72px}.slot .tick strong{font-size:18px}}
 .slots{display:grid;gap:28px;max-width:1240px;margin:auto;padding:16px max(16px,4vw) 0}
 .slot h2{font-size:17px;display:flex;align-items:baseline;gap:8px;margin:0;padding:12px 0;border-bottom:1px solid var(--ink)}.slot h2 em{font-style:normal;flex:1}.slot h2 span{font-size:15px;font-weight:400;color:var(--dim);font-variant-numeric:tabular-nums}
 .slot{--fl:var(--pink)}.slot ul{list-style:none;margin:0;padding:0}.slot li{display:flex;border-bottom:1px solid var(--line)}
@@ -54,7 +54,7 @@ body:not([data-v=today]) .t,body:not([data-v=calendar]) .c,body:not([data-v=rout
 .tick svg{width:26px;height:26px}.tick strong{display:block;font-weight:500;font-size:17px;line-height:1.4}.tick small{font-size:14px;color:var(--dim)}.tick[aria-pressed=true] strong{color:#7a808b;text-decoration:line-through;text-decoration-thickness:1px}.tick:disabled{cursor:default;color:inherit}
 .none{margin:0;padding:18px 0;color:var(--dim)}
 .pre{display:flex;flex-wrap:wrap;gap:8px;padding-top:14px}.pre button{border:1px solid #c5c9d1;padding:0 14px;font-size:15px}
-@media(min-width:640px){.slots{grid-template-columns:1fr 1fr}}@media(min-width:1080px){.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media(min-width:640px){.slots{grid-template-columns:1fr 1fr}.slot[data-s=day]{grid-column:1/-1}.slot[data-s=day] ul{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));column-gap:28px}}@media(min-width:1080px){.slots{grid-template-columns:repeat(4,minmax(0,1fr))}}
 </style>
 <div class="chips t" id="chips" role="group" aria-label="시간대 고르기"></div>
 <main class="slots t" id="slots"></main>
@@ -105,7 +105,7 @@ input[type=time]{-webkit-appearance:none;appearance:none}input::-webkit-date-and
 <dialog id="dlg" aria-labelledby="dt"><form id="form" novalidate>
 <h2 id="dt" tabindex="-1" autofocus>루틴 추가</h2>
 <label for="name">이름</label><input id="name" maxlength="40" autocomplete="off" placeholder="예: 운동">
-<fieldset id="when"><legend>언제 (여러 개 선택 가능)</legend><div class="pick" id="slotpick"></div></fieldset>
+<fieldset id="when"><legend>언제 (여러 시간대 선택 가능)</legend><div class="pick" id="slotpick"></div></fieldset>
 <div id="timebox"><label for="time">시각(선택)</label><input id="time" type="time"></div>
 <label class="vary" for="multi"><input type="checkbox" id="multi">시간대별로 내용 다르게 설정하기</label>
 <div id="prows" hidden></div>
@@ -119,8 +119,8 @@ input[type=time]{-webkit-appearance:none;appearance:none}input::-webkit-date-and
 
 <script>
 {
-const $=i=>document.getElementById(i),W='일월화수목금토',SL={am:'아침',noon:'낮',aft:'오후',pm:'저녁'};
-const PRE={am:['물 한 잔 마시기','이불 정리하기','스트레칭 10분'],noon:['점심 산책','점심 양치하기'],aft:['책 10쪽 읽기','책상 정리하기'],pm:['내일 할 일 적기','일기 쓰기','일찍 잠자리에 들기']};
+const $=i=>document.getElementById(i),W='일월화수목금토',SL={am:'아침',noon:'낮',aft:'오후',pm:'저녁',day:'공통'},TS=['am','noon','aft','pm'];
+const PRE={am:['물 한 잔 마시기','이불 정리하기','스트레칭 10분'],noon:['점심 산책','점심 양치하기'],aft:['책 10쪽 읽기','책상 정리하기'],pm:['내일 할 일 적기','일기 쓰기','일찍 잠자리에 들기'],day:['뒷담화하지 않기','부정적인 말 하지 않기','다리 꼬지 않기']};
 // 체크 표시
 const stamp='<svg viewBox="0 0 28 28" aria-hidden="true"><circle class="ring" cx="14" cy="14" r="12" fill="none" stroke="#8b919c" stroke-width="1.6"/><g class="fl"><circle cx="14" cy="14" r="13" fill="var(--fl)"/><path d="M8.5 14.500l3.7 3.7 7.3-8" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></g></svg>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt()+';');
@@ -134,7 +134,7 @@ const pend=new Map();
 // 데이터: 루틴은 plan(요일 변경 이력)과 from/until을 가져 과거 기록이 바뀌지 않는다
 const planOn=(r,k)=>(r.plan||[]).filter(p=>p.from<=k).pop();
 const due=(r,k)=>r.from<=k&&(!r.until||k<r.until)&&!!planOn(r,k)?.days.includes(dt(k).getDay());
-const on=(r,k)=>{const v=planOn(r,k)?.by?.[dt(k).getDay()]||{};return{text:v.text||'',time:v.time||r.time||'',slot:!v.time?r.slot:v.time<'11:00'?'am':v.time<'14:00'?'noon':v.time<'18:00'?'aft':'pm'}};
+const on=(r,k)=>{const v=planOn(r,k)?.by?.[dt(k).getDay()]||{};return{text:v.text||'',time:v.time||r.time||'',slot:!v.time||r.slot==='day'?r.slot:v.time<'11:00'?'am':v.time<'14:00'?'noon':v.time<'18:00'?'aft':'pm'}};
 const isDone=(id,k)=>!!L[k]?.done?.includes(id);
 // 하루의 체크 항목: 시간대별 내용(parts)이 있으면 시간대마다 한 항목, 없으면 루틴당 한 항목
 const occ=(r,k)=>{const p=planOn(r,k)?.parts||{},ks=Object.keys(SL).filter(s=>p[s]);return ks.length?ks.map(s=>({key:r.id+'~'+s,r,slot:s,text:p[s].text||on(r,k).text,time:p[s].time||''})):[{key:r.id,r,...on(r,k)}]};
@@ -162,6 +162,8 @@ const TABS=[['today','오늘','<circle cx="12" cy="12" r="9"/><path d="M8 12.3l2
 const tell=r=>{const p=planOn(r,now)||r.plan[0],d=[1,2,3,4,5,6,0].filter(x=>p.days.includes(x)),j=d.join(''),D=j==='1234560'?'매일':j==='12345'?'평일':j==='60'?'주말':d.map(x=>W[x]).join('·'),f=o=>[o.text,o.time].filter(Boolean).join(' ');
   const q=Object.keys(SL).filter(s=>p.parts?.[s]).map(s=>(SL[s]+' '+f(p.parts[s])).trim()),b=d.filter(x=>p.by?.[x]).map(x=>W[x]+' '+f(p.by[x]));
   return[D,...(q.length?[q.join(', ')]:[[SL[r.slot],r.time].filter(Boolean).join(' ')]),...(b.length?[b.join(', ')]:[])].join(' / ')};
+const hint=(s,q,P,fresh)=>{if(!ready||!(s==='day'?q.length<3&&(P==='day'||!q.length):fresh&&!q.length))return'';const have=Object.values(R).filter(r=>!r.until).map(r=>r.name),l=PRE[s].filter(p=>!have.includes(p));
+  return l.length?`<div class="pre">${l.map((p,i)=>`<button id="p-${s}${i}" data-p="${s}|${p}">${p}</button>`).join('')}</div>`:''};
 function draw(){
   const f=document.activeElement?.id,a=list(sel),n=a.length,c=a.filter(o=>isDone(o.key,sel)).length;
   const share=n?c/n:0,at=(p,q)=>[200+q*-Math.cos(Math.PI*p),190-q*Math.sin(Math.PI*p)],Q=Math.PI*170;
@@ -177,9 +179,9 @@ function draw(){
   const h=new Date().getHours(),hs=h<11?'am':h<14?'noon':h<18?'aft':'pm',P=pick||(fresh||(sel===now&&a.some(o=>o.slot===hs))?hs:'all');
   $('chips').innerHTML=[['all','전체'],...Object.entries(SL)].map(([s,t])=>{const q=a.filter(o=>s==='all'||o.slot===s),d=q.filter(o=>isDone(o.key,sel)).length;return`<button id="k-${s}" data-s="${s}" aria-pressed="${P===s}">${t}<small>${q.length?d+'/'+q.length:'–'}</small></button>`}).join('');
   $('slots').className='slots t'+(P==='all'&&(a.length||fresh)?'':' one');
-  $('slots').innerHTML=Object.keys(SL).map(s=>{const q=a.filter(o=>o.slot===s);return`<section class="slot ${P===s||(P==='all'&&!a.length&&!fresh&&s===hs)?'on':''} ${q.length||fresh?'':'emp'}" data-s="${s}"><h2><em>${SL[s]}</em>${q.length?`<span>${q.filter(o=>isDone(o.key,sel)).length}/${q.length}</span>`:''}</h2>`+
+  $('slots').innerHTML=Object.keys(SL).map(s=>{const q=a.filter(o=>o.slot===s);return`<section class="slot ${s==='day'&&q.length&&P!=='day'?'also':''} ${P===s||(P==='all'&&!a.length&&!fresh&&s===hs)?'on':''} ${q.length||fresh?'':'emp'}" data-s="${s}"><h2><em>${SL[s]}</em>${q.length?`<span>${q.filter(o=>isDone(o.key,sel)).length}/${q.length}</span>`:''}</h2>`+
     (q.length?'<ul>'+q.map(v=>{const r=v.r,st=streak(r),nm=r.name+(v.text?' · '+v.text:''),m=[v.time,st>1?st+'회 연속':''].filter(Boolean).join(' · ');return`<li><button class="tick" id="t-${esc(v.key)}" data-t="${esc(v.key)}" aria-pressed="${isDone(v.key,sel)}" ${sel>now||!ready?'disabled':''}>${stamp}<span><strong>${esc(nm)}</strong>${m?`<small>${esc(m)}</small>`:''}</span></button></li>`}).join('')+'</ul>'
-    :fresh?`<div class="pre">${PRE[s].map((p,i)=>`<button id="p-${s}${i}" data-p="${s}|${p}">${p}</button>`).join('')}</div>`:ready?'<p class="none">예정된 루틴 없음</p>':'')+'</section>'}).join('');
+    :fresh||s==='day'?'':ready?'<p class="none">예정된 루틴 없음</p>':'')+hint(s,q,P,fresh)+'</section>'}).join('');
   const[yy,mm]=mon.split('-').map(Number),last=new Date(yy,mm,0).getDate(),pad=(new Date(yy,mm-1,1).getDay()+6)%7;
   $('mt').textContent=`${yy}년 ${mm}월`;$('mn').disabled=mon>=now.slice(0,7);$('mn').style.opacity=$('mn').disabled?.3:1;
   const ks=Array.from({length:last},(_,i)=>mon+'-'+String(i+1).padStart(2,'0'));
@@ -204,19 +206,19 @@ $('daypick').innerHTML=[1,2,3,4,5,6,0].map(d=>`<label><input type="checkbox" id=
 $('rows').innerHTML='<p>요일별 내용 입력하기<br>시각 미입력 시: 위에서 정한 시각 적용<br>시각 입력 시: 해당 시간대에 표시</p><div class="hd"><i></i><span>내용</span><span>시각(선택)</span></div>'+[1,2,3,4,5,6,0].map(d=>`<div id="v-${d}"><b>${W[d]}</b><input id="x-${d}" maxlength="40" autocomplete="off" placeholder="할 일" aria-label="${W[d]}요일 내용"><input id="h-${d}" type="time" aria-label="${W[d]}요일 시각"></div>`).join('');
 const rows=()=>{const y=$('vary').checked;$('rows').hidden=!y;for(let d=0;d<7;d++)$('v-'+d).hidden=!$('d-'+d).checked};
 $('daypick').onchange=rows;
-$('prows').className='rows';$('prows').innerHTML='<p>시간대별 내용 입력하기<br>입력한 시간대마다 따로 체크 가능</p><div class="hd"><i></i><span>내용</span><span>시각(선택)</span></div>'+Object.entries(SL).map(([s,n])=>`<div><b>${n}</b><input id="q-${s}" maxlength="40" autocomplete="off" placeholder="할 일" aria-label="${n} 내용"><input id="g-${s}" type="time" aria-label="${n} 시각"></div>`).join('');
+$('prows').className='rows';$('prows').innerHTML='<p>시간대별 내용 입력하기<br>입력한 시간대마다 따로 체크 가능</p><div class="hd"><i></i><span>내용</span><span>시각(선택)</span></div>'+TS.map(s=>[s,SL[s]]).map(([s,n])=>`<div><b>${n}</b><input id="q-${s}" maxlength="40" autocomplete="off" placeholder="할 일" aria-label="${n} 내용"><input id="g-${s}" type="time" aria-label="${n} 시각"></div>`).join('');
 const picked=()=>Object.keys(SL).filter(s=>$('s-'+s).checked);
 const modes=()=>{const m=$('multi').checked,w=picked().length>1;$('prows').hidden=!m;$('when').hidden=m;$('timebox').hidden=m||w;$('rows').classList.toggle('nt',w);rows()};
-$('slotpick').onchange=modes;
+$('slotpick').onchange=e=>{const d=e.target.id==='s-day';if(e.target.checked)for(const s in SL)if((s==='day')!==d)$('s-'+s).checked=false;modes()};
 $('multi').onchange=()=>{if($('multi').checked)$('vary').checked=false;modes()};$('vary').onchange=()=>{if($('vary').checked)$('multi').checked=false;modes()};
-const readParts=()=>{const o={};if($('multi').checked)for(const s in SL){const text=$('q-'+s).value.trim(),time=$('g-'+s).value;if(text||time)o[s]={text,time}}return o};
+const readParts=()=>{const o={};if($('multi').checked)for(const s of TS){const text=$('q-'+s).value.trim(),time=$('g-'+s).value;if(text||time)o[s]={text,time}}return o};
 const norm=o=>Object.keys(o||{}).sort().map(k=>[k,o[k].text||'',o[k].time||'']);
 const readBy=()=>{const o={};if($('vary').checked)for(let d=0;d<7;d++){const text=$('x-'+d).value.trim(),time=$('h-'+d).value;if($('d-'+d).checked&&(text||time))o[d]={text,time}}return o};
 const read=()=>({multi:$('multi').checked,parts:$('multi').checked?readParts():picked().length>1?Object.fromEntries(picked().map(s=>[s,{text:'',time:''}])):{},vary:$('vary').checked,by:readBy(),id:editing,name:$('name').value,time:$('time').value,slot:picked()[0]||'',days:[0,1,2,3,4,5,6].filter(d=>$('d-'+d).checked)});
 function open(v){editing=v.id||null;$('dt').textContent=editing?'루틴 수정':'루틴 추가';$('name').value=v.name||'';$('time').value=v.time||'';const pk=Object.keys(v.parts||{}),txt=pk.some(s=>v.parts[s].text||v.parts[s].time);for(const s in SL)$('s-'+s).checked=pk.length&&!txt?pk.includes(s):v.slot===s;
-  for(let d=0;d<7;d++){$('d-'+d).checked=v.days.includes(d);$('x-'+d).value=v.by?.[d]?.text||'';$('h-'+d).value=v.by?.[d]?.time||''}$('vary').checked=v.vary??Object.keys(v.by||{}).length>0;for(const s in SL){$('q-'+s).value=v.parts?.[s]?.text||'';$('g-'+s).value=v.parts?.[s]?.time||''}$('multi').checked=v.multi??txt;modes();for(const i of['del','up','down'])$(i).hidden=!editing;$('err').hidden=true;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;if(!editing&&matchMedia('(pointer:fine)').matches)$('name').focus()}
+  for(let d=0;d<7;d++){$('d-'+d).checked=v.days.includes(d);$('x-'+d).value=v.by?.[d]?.text||'';$('h-'+d).value=v.by?.[d]?.time||''}$('vary').checked=v.vary??Object.keys(v.by||{}).length>0;for(const s of TS){$('q-'+s).value=v.parts?.[s]?.text||'';$('g-'+s).value=v.parts?.[s]?.time||''}$('multi').checked=v.multi??txt;modes();for(const i of['del','up','down'])$(i).hidden=!editing;$('err').hidden=true;if(!$('dlg').open)$('dlg').showModal();$('dlg').scrollTop=0;if(!editing&&matchMedia('(pointer:fine)').matches)$('name').focus()}
 const all=[0,1,2,3,4,5,6];
-$('add').onclick=()=>{const h=new Date().getHours();open({parts:{},slot:h<11?'am':h<14?'noon':h<18?'aft':'pm',days:all})};
+$('add').onclick=()=>{const h=new Date().getHours();open({parts:{},slot:pick in SL?pick:h<11?'am':h<14?'noon':h<18?'aft':'pm',days:all})};
 $('cancel').onclick=()=>$('dlg').close();
 $('form').onsubmit=e=>{e.preventDefault();const v=read(),bad=!ready?'기록을 불러온 뒤 다시 저장하기':!v.name.trim()?'루틴 이름 입력하기':!v.multi&&!v.slot?'시간대 하나 이상 선택하기':!v.days.length?'요일 하나 이상 선택하기':v.multi&&!Object.keys(v.parts).length?'시간대별 내용 하나 이상 입력하기':'';
   $('err').textContent=bad;$('err').hidden=!bad;if(bad)return;v.name=v.name.trim();
